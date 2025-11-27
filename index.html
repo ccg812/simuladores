@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilas y Colas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- VARIABLES DE COLOR NEÓN --- */
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-purple: #bc13fe;
+            --bg-dark: #050510;
+        }
+
+        /* --- ESTILOS GENERALES DE LA "DIMENSIÓN" --- */
+        body {
+            margin: 0;
+            height: 100vh;
+            /* Fondo de degradado radial profundo y oscuro */
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, var(--bg-dark) 100%);
+            font-family: 'Orbitron', sans-serif; /* Fuente futurista */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Evita barras de desplazamiento por los brillos */
+        }
+
+        /* Efecto de rejilla sutil en el fondo */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                linear-gradient(rgba(0, 243, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none; /* Para que no interfiera con los clicks */
+            z-index: -1;
+        }
+
+        h1 {
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 50px;
+            position: relative;
+            /* Doble brillo de texto para efecto neón intenso */
+            text-shadow: 
+                0 0 10px var(--neon-blue),
+                0 0 30px var(--neon-blue),
+                0 0 70px var(--neon-blue);
+            animation: parpadeoTitulo 3s infinite alternate;
+        }
+
+        @keyframes parpadeoTitulo {
+            0% { opacity: 0.8; text-shadow: 0 0 10px var(--neon-blue), 0 0 30px var(--neon-blue); }
+            100% { opacity: 1; text-shadow: 0 0 20px var(--neon-blue), 0 0 50px var(--neon-blue), 0 0 100px var(--neon-blue); }
+        }
+
+        .contenedor-botones {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+            /* Un fondo semitransparente para el contenedor */
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1) inset;
+        }
+
+        /* --- ESTILOS ÉPICOS DE LOS BOTONES --- */
+        .cyber-link {
+            position: relative;
+            padding: 20px 40px;
+            font-size: 18px;
+            color: var(--neon-blue);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            overflow: hidden; /* Importante para el efecto de escaneo */
+            transition: 0.5s;
+            /* Sombra inicial suave */
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+            font-weight: 700;
+        }
+
+        /* El efecto de luz de escaneo que pasa por el botón */
+        .cyber-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%; /* Empieza fuera del botón a la izquierda */
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.4), 
+                transparent
+            );
+            transition: 0.5s;
+            /* Inclina la luz para que se vea más dinámico */
+            transform: skewX(-25deg);
+        }
+
+        /* --- ESTADOS HOVER (AL PASAR EL MOUSE) --- */
+        .cyber-link:hover {
+            color: #fff;
+            background: var(--neon-blue);
+            /* Brillo intenso al pasar el mouse */
+            box-shadow: 
+                0 0 20px var(--neon-blue),
+                0 0 50px var(--neon-blue),
+                0 0 100px var(--neon-blue);
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+
+        /* Mueve la luz de escaneo hacia la derecha al pasar el mouse */
+        .cyber-link:hover::before {
+            left: 100%;
+        }
+
+        /* VARIACIÓN DE COLOR PARA EL SEGUNDO BOTÓN (ROSADO/MAGENTA) */
+        .link-magenta {
+            color: var(--neon-pink);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+        }
+        .link-magenta:hover {
+            background: var(--neon-pink);
+            box-shadow: 
+                0 0 20px var(--neon-pink),
+                0 0 50px var(--neon-pink),
+                0 0 100px var(--neon-pink);
+        }
+
+        /* VARIACIÓN DE COLOR PARA EL TERCER BOTÓN (MORADO) */
+        .link-purple {
+            color: var(--neon-purple);
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.3);
+        }
+        .link-purple:hover {
+            background: var(--neon-purple);
+            box-shadow: 
+                0 0 20px var(--neon-purple),
+                0 0 50px var(--neon-purple),
+                0 0 100px var(--neon-purple);
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>> Selecciona Tu Destino <</h1>
+
+    <div class="contenedor-botones">
+        
+        <a href="https://simulador-pilas-python.onrender.com/" class="cyber-link">
+             Simulador Pilas 
+        </a>
+
+        <a href="https://colas-python-1.onrender.com/" class="cyber-link link-magenta">
+             Simulador Colas 
+        </a>
+
+        <a href="https://ccg812.github.io/pilas-y-colas/" class="cyber-link link-purple">
+             Conseptos 
+        </a>
+
+    </div>
+
+</body>
+</html>
